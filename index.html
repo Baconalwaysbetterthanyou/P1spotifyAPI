@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify API Explorer</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .creators-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 20px 0;
+            max-height: 70vh;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .creator-card {
+            background: #282828;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .creator-card:hover {
+            transform: translateY(-5px);
+            background: #383838;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Search container styles */
+        .search-container {
+            margin-bottom: 30px;
+            max-width: 100%;
+        }
+        
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            max-width: 800px;
+        }
+        
+        .search-bar input[type="text"] {
+            flex: 1;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 25px;
+            background: #282828;
+            color: white;
+            font-size: 16px;
+            outline: none;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .search-bar input[type="text"]:focus {
+            box-shadow: 0 0 0 2px #1DB954;
+        }
+        
+        .search-bar button {
+            padding: 0 25px;
+            background: #1DB954;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .search-bar button:hover {
+            background: #1ed760;
+            transform: scale(1.03);
+        }
+        
+        .search-bar button:active {
+            transform: scale(0.98);
+        }
+        
+        /* Pagination styles */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .pagination button {
+            padding: 8px 20px;
+            background: #282828;
+            color: white;
+            border: 1px solid #404040;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .pagination button:hover:not(:disabled) {
+            background: #383838;
+            border-color: #1DB954;
+        }
+        
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .pagination span {
+            color: #b3b3b3;
+            font-size: 14px;
+        }
+        
+        .creator-card h3 {
+            margin: 0 0 15px 0;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .creator-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .artist-link a {
+            color: #fff !important;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 16px;
+            display: block;
+            margin-bottom: 10px;
+            transition: color 0.2s;
+        }
+        
+        .artist-link a:hover {
+            color: #1DB954 !important;
+            text-decoration: underline;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .spotify-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #1DB954;
+            color: white !important;
+            padding: 8px 16px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .spotify-link:hover {
+            background: #1ed760;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .spotify-link i {
+            margin-right: 6px;
+            font-size: 14px;
+        }
+        
+        .top-tracks-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .track-item {
+            background: #282828;
+            padding: 15px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        
+        .track-item:hover {
+            background: #383838;
+        }
+        
+        .track-item a {
+            color: #fff;
+            text-decoration: none;
+            display: block;
+        }
+        
+        .search-results {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .search-results h2 {
+            color: #1DB954;
+            margin-bottom: 15px;
+        }
+        
+        .search-results p {
+            color: #b3b3b3;
+            font-size: 16px;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header class="hero">
+            <h1><i class="fab fa-spotify"></i> Spotify API Explorer</h1>
+            <p>Discover music, artists, and albums from the Spotify catalog!</p>
+        </header>
+
+        <main class="main-content">
+            <div class="control-panel">
+                <h2>Explore Music</h2>
+                <div class="button-grid">
+                    <button id="featuredBtn" class="api-button primary">
+                        <i class="fas fa-star"></i> Featured Playlists
+                    </button>
+                    <button id="newReleasesBtn" class="api-button secondary">
+                        <i class="fas fa-compact-disc"></i> New Releases
+                    </button>
+                    <button id="categoriesBtn" class="api-button tertiary">
+                        <i class="fas fa-list"></i> Browse Categories
+                    </button>
+                    <button id="myTopBtn" class="api-button info">
+                        <i class="fas fa-chart-line"></i> My Top Tracks
+                    </button>
+                </div>
+
+                <div class="search-section">
+                    <h3>Search Music</h3>
+                    <div class="search-container">
+                        <input type="text" id="searchInput" placeholder="Search for tracks, artists, or albums..." />
+                        <select id="searchType">
+                            <option value="track">Tracks</option>
+                            <option value="artist">Artists</option>
+                            <option value="album">Albums</option>
+                            <option value="playlist">Playlists</option>
+                        </select>
+                        <button id="searchBtn" class="api-button search">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="results-container">
+                <div id="loading" class="loading hidden">
+                    <div class="spinner"></div>
+                    <p>Loading music data...</p>
+                </div>
+
+                <div id="result" class="result-display">
+                    <div class="welcome-message">
+                        <h3>Welcome to The Cat API Explorer!</h3>
+                        <p>Click any button above to start exploring. This project will teach you:</p>
+                        <ul>
+                            <li>How to make API calls with JavaScript</li>
+                            <li>Working with JSON data</li>
+                            <li>Displaying images from APIs</li>
+                            <li>Handling different API endpoints</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Offline fallback data -->
+                <div id="fallback" class="fallback-notice hidden">
+                    <h3>🚧 API Unavailable</h3>
+                    <p>Don't worry! Here's some fallback data to practice with:</p>
+                    <div class="fallback-content">
+                        <h4>Sample Cat Breeds:</h4>
+                        <ul>
+                            <li>Siamese</li>
+                            <li>Persian</li>
+                            <li>Maine Coon</li>
+                            <li>British Shorthair</li>
+                            <li>Abyssinian</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+    </div>
+
+    <footer class="footer" style="text-align: center; padding: 1rem; margin-top: 2rem; color: #666; font-size: 0.9em;">
+        <p>Made by Final Days Development Team</p>
+        <p>&copy; 2025 Final Days Development Team. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
